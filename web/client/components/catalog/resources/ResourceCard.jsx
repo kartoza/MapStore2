@@ -135,12 +135,14 @@ const ResourceCardMetadataValue = tooltip(({
                 value: itemValue,
                 label: itemLabel || itemValue || '',
                 color: value[entry.itemColor],
-                selected: !!value?.[entry.itemSelected]
+                selected: !!value?.[entry.itemSelected],
+                filterValue: value[entry.itemFilterValue || entry.itemValue]
             };
         }
         return {
             value,
-            label: value
+            label: value,
+            filterValue: value
         };
     };
 
@@ -176,13 +178,13 @@ const ResourceCardMetadataValue = tooltip(({
     return (
         <ALink
             {...props}
-            className={`ms-${entry.type || 'string'}${getFilterActiveClassName(entry.filter, properties.value)}`}
+            className={`ms-${entry.type || 'string'}${getFilterActiveClassName(entry.filter, properties.filterValue)}`}
             style={getTagColorVariables(properties.color)}
             fallbackComponent={entry.type === 'tag' ? 'span' : undefined}
             readOnly={readOnly}
             href={entry.filter ? formatHref({
                 query: {
-                    [entry.filter]: properties.value
+                    [entry.filter]: properties.filterValue
                 }
             }) : undefined}
         >
@@ -207,10 +209,14 @@ const ResourceCardMetadataEntry = ({
     const isHtml = entry.type === 'html';
     const Wrapper = isHtml ? 'div' : Text;
     const wrapperProps = isHtml ? {} : { fontSize: 'sm', ellipsis: !entry.showFullContent };
+    const titleText = entry.type === 'tag'
+        ? castArray(value).map((val) => (isObject(val) ? val[entry.itemValue] : val)).filter(Boolean).join(', ')
+        : undefined;
     return (
         <Wrapper
             key={entry.path}
             style={column?.width ? { width: `${column.width}%` } : {}}
+            title={titleText}
             {...wrapperProps}
             {...props}
         >
