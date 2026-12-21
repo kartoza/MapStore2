@@ -220,6 +220,7 @@ const ResourceCardMetadataEntry = ({
             key={entry.path}
             style={column?.width ? { width: `${column.width}%` } : {}}
             {...wrapperProps}
+            {...(entry.className && { className: entry.className })}
             {...props}
         >
             {!isHtml && (entry.image?.value
@@ -268,6 +269,18 @@ const ResourceCardImage = ({
         />
     );
 };
+
+const hasMetadataValue = (value) => Array.isArray(value) ? value.length > 0 : !!value;
+
+// groups consecutive entries with the same `row` property, so they are shown in one line
+const groupMetadataRows = (entries) => entries.reduce((rows, entry) => {
+    const lastRow = rows[rows.length - 1];
+    if (entry.row && lastRow?.row === entry.row) {
+        lastRow.entries.push(entry);
+        return rows;
+    }
+    return [...rows, { row: entry.row, entries: [entry] }];
+}, []);
 
 const ResourceCardGridBody = ({
     icon,
@@ -319,7 +332,36 @@ const ResourceCardGridBody = ({
                     </FlexBox.Fill>
                     <ResourceStatus statusItems={statusItems} />
                 </FlexBox>
-                {metadata.filter(entry => entry && !['header', 'footer'].includes(entry.target)).map((entry) => {
+                {groupMetadataRows(metadata.filter(entry => entry && !['header', 'footer'].includes(entry.target))).map(({ row, entries }) => {
+                    if (row) {
+                        const rowEntries = entries.filter(entry => hasMetadataValue(entry.value));
+                        if (!rowEntries.length) {
+                            return null;
+                        }
+                        return (
+                            <Text
+                                key={`row-${row}`}
+                                fontSize="sm"
+                                className={`ms-resource-card-row ms-resource-card-row-${row}`}
+                            >
+                                {rowEntries.map((entry, idx) => (
+                                    <React.Fragment key={entry.path}>
+                                        {idx > 0 ? ' ' : null}
+                                        <ResourceCardMetadataEntry
+                                            entry={entry}
+                                            value={entry.value}
+                                            formatHref={formatHref}
+                                            readOnly={readOnly}
+                                            query={query}
+                                            component="span"
+                                            ellipsis={false}
+                                        />
+                                    </React.Fragment>
+                                ))}
+                            </Text>
+                        );
+                    }
+                    const [entry] = entries;
                     const value = entry.value;
                     if (!value) {
                         return null;
