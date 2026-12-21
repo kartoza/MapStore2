@@ -113,6 +113,12 @@ const ResourceCardWrapper = ({
     );
 };
 
+// replaces ${property} placeholders of the href template using the value object
+const replaceHrefTemplate = (value, template) => Object.keys(value || {}).reduce(
+    (str, key) => str.replace(new RegExp(`\\$\\{${key}\\}`, 'g'), value[key] ?? ''),
+    template
+);
+
 const ResourceCardMetadataValue = tooltip(({
     value,
     entry,
@@ -180,11 +186,13 @@ const ResourceCardMetadataValue = tooltip(({
             style={getTagColorVariables(properties.color)}
             fallbackComponent={entry.type === 'tag' ? 'span' : undefined}
             readOnly={readOnly}
-            href={entry.filter ? formatHref({
-                query: {
-                    [entry.filter]: properties.value
-                }
-            }) : undefined}
+            href={entry.href && isObject(value)
+                ? replaceHrefTemplate(value, entry.href)
+                : entry.filter ? formatHref({
+                    query: {
+                        [entry.filter]: properties.value
+                    }
+                }) : undefined}
         >
             {entry.type === 'date' && entry.format && properties.value
                 ? moment(properties.value).format(entry.format)
