@@ -227,9 +227,13 @@ const ResourceCardMetadataEntry = ({
                 : entry.icon
                     ? <><Glyphicon {...entry.icon}/>{' '}</>
                     : null)}
+            {entry.prefixId && (!Array.isArray(value) || value.length > 0) ? <><Message msgId={entry.prefixId} />{' '}</> : null}
             {Array.isArray(value)
                 ? value.map((val, idx) => {
-                    return (<ResourceCardMetadataValue key={idx} value={val} entry={entry} tooltipId={entry.tooltipId} formatHref={formatHref} readOnly={readOnly} query={query}/>);
+                    return (<React.Fragment key={idx}>
+                        {idx > 0 && entry.separator ? entry.separator : null}
+                        <ResourceCardMetadataValue value={val} entry={entry} tooltipId={entry.tooltipId} formatHref={formatHref} readOnly={readOnly} query={query}/>
+                    </React.Fragment>);
                 })
                 : value !== undefined
                     ? <ResourceCardMetadataValue value={value} entry={entry} tooltipId={entry.tooltipId} formatHref={formatHref} readOnly={readOnly} query={query}/>
