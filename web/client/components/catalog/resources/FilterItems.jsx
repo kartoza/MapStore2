@@ -151,7 +151,7 @@ function FilterItem({
         const otherValues = filterValues.filter(v => !getFilterByField(field, v));
         const getLabelValue = field.getLabelValue
             ? field.getLabelValue
-            : (item) => `${item.labelId ? getMessageById(messages, item.labelId) : item.label || ''}${item.count !== undefined ? `(${item.count})` : ''}`;
+            : (item) => `${item.labelId ? getMessageById(messages, item.labelId) : item.label || ''}${item.count !== undefined ? ` (${item.count})` : ''}`;
         return (
             <FormGroup
                 controlId={field.id}

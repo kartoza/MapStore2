@@ -279,9 +279,10 @@ const defaultTabComponents = {
     'tab': DetailsInfoFields
 };
 
-const parseTabItems = (items) => {
-    return (items || []).filter(({value, style, type }) => {
-        return type === 'boolean' || !(isEmptyValue(value) && !isStyleLabel(style));
+// Delft: while editing, empty fields are hidden too, except the editable ones
+const parseTabItems = (items, editing) => {
+    return (items || []).filter(({value, style, type, editable }) => {
+        return type === 'boolean' || (editing && editable) || !(isEmptyValue(value) && !isStyleLabel(style));
     });
 };
 const isDefaultTabType = (type) => type === 'tab';
@@ -305,7 +306,7 @@ function DetailsInfo({
         .map((tab) =>
             ({
                 ...tab,
-                items: isDefaultTabType(tab.type) && !props.editing ? parseTabItems(tab?.items) : tab?.items,
+                items: isDefaultTabType(tab.type) ? parseTabItems(tab?.items, props.editing) : tab?.items,
                 Component: tabComponents[tab.type] || tabComponents.tab
             }))
         .filter(tab => !isEmpty(tab?.items));
